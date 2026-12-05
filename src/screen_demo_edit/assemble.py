@@ -57,7 +57,7 @@ else:
 inputs += ["-i", os.path.join(work, "final_audio.wav")]
 ai = len(inputs) // 2 - 1
 out = P(proj, proj["output"])
-cmd = ["ffmpeg", "-v", "error", "-stats", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", f"{ai}:a",
+cmd = ["ffmpeg", "-v", "error", "-nostats", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", f"{ai}:a",
        "-c:v", "libx264", "-preset", "medium", "-crf", str(proj.get("crf", 18)), "-profile:v", "high", "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-shortest", out]
 subprocess.run(cmd, check=True)
