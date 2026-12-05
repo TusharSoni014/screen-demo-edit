@@ -96,6 +96,9 @@ Format: `templates/plan.json` in the repo.
   `S44 POP 273.3 -> 272.05, back to F at 273.20`). Read the report: a shot that
   moved by seconds, or "not found", means the text or timing is wrong - check
   with `sde sheets --at`.
+- Don't zoom into something that is on screen for less than ~1.5 s (a popup that is
+  clicked straight away): the camera would zoom in and straight back out. Keep the
+  wide shot and use a highlight instead.
 
 ## 7. Render, assemble, check
 
