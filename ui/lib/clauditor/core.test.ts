@@ -9,6 +9,7 @@ import { cancelJob, startJob, waitJob } from "./jobs";
 import { loadProjectAt, savePlan, saveCaptions, updateProject } from "./project";
 import { addProject, listEntries, removeProject } from "./registry";
 import { captionIssues, PlanSchema } from "./schema";
+import { readStyle, stylePath, writeStyle } from "./style";
 
 let tmp: string;
 let proj: string;
@@ -172,5 +173,22 @@ describe("localhost guard", () => {
     expect(isLocalRequest(h({ host: "evil.example:3210" }))).toBe(false);
     expect(isLocalRequest(h({ host: "127.0.0.1:3210", origin: "https://evil.example" }))).toBe(false);
     expect(isLocalRequest(h({ host: "127.0.0.1.evil.example" }))).toBe(false);
+  });
+});
+
+describe("style profile", () => {
+  it("is null when there is none, and round-trips with a backup", () => {
+    expect(readStyle()).toBeNull();
+    writeStyle({ project: { lang: "hi", style: { accent: "#123456" } }, notes: ["quick zooms"] });
+    expect(readStyle()).toMatchObject({ project: { lang: "hi" }, notes: ["quick zooms"] });
+    writeStyle({ project: { lang: "en" }, notes: [] });
+    expect(JSON.parse(fs.readFileSync(stylePath() + ".bak", "utf8")).project.lang).toBe("hi");
+    expect(readStyle()?.project.lang).toBe("en");
+  });
+  it("refuses per-recording keys and broken files", () => {
+    expect(() => writeStyle({ project: { trim: [0, 1] } })).toThrow(/per-recording/);
+    expect(readStyle()?.project.lang).toBe("en");
+    fs.writeFileSync(stylePath(), "{ nope");
+    expect(() => readStyle()).toThrow(/not valid JSON/);
   });
 });

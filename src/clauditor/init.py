@@ -1,6 +1,9 @@
 """Create a project folder for a screen recording and report what matters for the edit.
 
-usage: clauditor init VIDEO [--dir DIR] [--outro FILE] [--out NAME.mp4] [--lang hi]
+usage: clauditor init VIDEO [--dir DIR] [--outro FILE] [--out NAME.mp4] [--lang hi] [--no-style]
+
+Your style profile (~/.clauditor/style.json, see `clauditor style`) fills in the
+defaults: outro, language, lower third, audio and look. Flags given here win over it.
 
 Writes DIR/project.json (+ empty plan.json / captions.json) and prints:
   - video/audio streams, a better separate voice file if one sits next to the video
@@ -12,15 +15,26 @@ Nothing is rendered; review the printed suggestions, then edit project.json.
 """
 import argparse, json, os, re, subprocess, sys
 import numpy as np
-from clauditor.common import ffprobe, lufs
+from clauditor.common import apply_style, ffprobe, load_style, lufs, style_path
 
 ap = argparse.ArgumentParser(prog="clauditor init")
 ap.add_argument("video")
 ap.add_argument("--dir", default=None)
 ap.add_argument("--outro", default=None)
 ap.add_argument("--out", default=None)
-ap.add_argument("--lang", default="hi")
+ap.add_argument("--lang", default=None, help="spoken language code (default: style profile, else hi)")
+ap.add_argument("--no-style", action="store_true", help="ignore the style profile")
 a = ap.parse_args()
+
+try:
+    style = None if a.no_style else load_style()
+except ValueError as e:
+    sys.exit(f"style profile problem: {e} (fix it, or run with --no-style)")
+sproj = (style or {}).get("project", {})
+outer = a.outro or sproj.get("outro")
+if outer and not os.path.exists(outer):
+    print(f"WARNING: outro not found: {outer}")
+    outer = None
 
 video = os.path.abspath(a.video)
 base = os.path.splitext(os.path.basename(video))[0]
@@ -74,8 +88,8 @@ if vsrc:
               "voice_lufs": lufs(vsrc)}
 
 outro_info = None
-if a.outro:
-    oi = ffprobe(a.outro)
+if outer:
+    oi = ffprobe(outer)
     ov = [s for s in oi["streams"] if s["codec_type"] == "video"][0]
     outro_info = {"size": [ov["width"], ov["height"]], "duration": float(oi["format"]["duration"]),
                   "has_audio": any(s["codec_type"] == "audio" for s in oi["streams"])}
@@ -83,15 +97,19 @@ if a.outro:
 t_in = max(0.0, round(speech.get("first_speech", 0) - 0.5, 2)) if speech else 0.0
 t_out = min(dur, round(speech.get("last_speech", dur) + 0.6, 2)) if speech else dur
 proj = {
-    "source": video, "voice": voice, "lang": a.lang,
+    "source": video, "voice": voice, "lang": "hi",
     "trim": [t_in, t_out], "crop": [0, 0, W, H - bar], "out_size": [1920, 1080], "fps": fps,
-    "outro": os.path.abspath(a.outro) if a.outro else None, "outro_xfade": 0.5, "fade_out": 1.6,
-    "music": [], "music_lufs": -26, "voice_lufs": -16, "outro_music_lift_db": 7,
+    "outro": None, "outro_xfade": 0.5, "fade_out": 1.6,
+    "music": [], "music_under_voice_db": 10, "voice_lufs": -16, "outro_music_lift_db": 7,
     "lower_third": None,
     "plan": "plan.json", "captions": "captions.json", "captions_ass": "work/captions.ass", "work": "work",
     "output": os.path.join(os.path.dirname(video), a.out or f"{base} - edited.mp4"),
     "style": {"accent": "#FF6A28", "dim": 0.42, "move_s": 0.55},
 }
+styled = apply_style(proj, style)
+if a.lang:
+    proj["lang"] = a.lang
+proj["outro"] = os.path.abspath(outer) if outer else None
 pj = os.path.join(d, "project.json")
 if os.path.exists(pj):
     print(f"project.json exists, not overwritten: {pj}")
@@ -105,6 +123,11 @@ for name, body in (("plan.json", {"states": {"F": [W / 2, (H - bar) / 2, 1.0]}, 
 
 print(json.dumps({"project": pj, "video": {"size": [W, H], "fps": fps, "duration": round(dur, 2)},
                   "voice_file": vsrc, "bottom_bar_px": bar, "crop": proj["crop"],
-                  "suggested_trim": proj["trim"], **speech, "outro": outro_info}, indent=1))
+                  "suggested_trim": proj["trim"], **speech, "outro": outro_info,
+                  "style": {"file": style_path(), "applied": styled} if style else None}, indent=1))
+if style and style.get("notes"):
+    print("STYLE NOTES (the person's preferences, follow them):")
+    for n in style["notes"]:
+        print(f"  - {n}")
 print("NOTE: suggested trim keeps all speech; if the user asked to cut N seconds, compare with first/last_speech"
       " and ask before cutting words.")

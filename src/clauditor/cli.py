@@ -15,10 +15,11 @@ Pipeline (each step reads project.json):
   ui                clauditor studio: local web UI + MCP server for agents (needs Node.js 20+)
   mcp               MCP over stdio for agents (starts the studio when needed)
   agents            connect your AI agents (Claude Code, Codex, Cursor, ...) to clauditor
+  style             show your personal style profile (defaults + preferences for every edit)
 """
 import runpy, subprocess, sys
 
-CMDS = ["init", "sheets", "transcribe", "captions", "anchor", "render", "audio", "assemble", "audit", "ui", "mcp", "agents"]
+CMDS = ["init", "sheets", "transcribe", "captions", "anchor", "render", "audio", "assemble", "audit", "ui", "mcp", "agents", "style"]
 PIPE = ["captions", "anchor", "render", "audio", "assemble", "audit"]
 
 def main():

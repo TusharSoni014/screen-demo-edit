@@ -13,13 +13,15 @@ import { saveCaptions, savePlan, updateProject } from "@/lib/clauditor/project";
 import { addProject } from "@/lib/clauditor/registry";
 import { RunRequestSchema } from "@/lib/clauditor/requests";
 import { formatZodError } from "@/lib/clauditor/schema";
+import { readStyle, StyleSchema, stylePath, writeStyle } from "@/lib/clauditor/style";
 import { frame, initProject, jobs, requireProject, run, summaries, workDir } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const INSTRUCTIONS = `clauditor studio edits narrated screen recordings (zooms, OCR-anchored highlights,
-captions, music, outro). Workflow: list_projects or init_project -> get_project -> get_frame / list_images
+captions, music, outro). Start with get_style: the person's own edit style (defaults that init_project
+applies, plus preferences in words); follow it and only ask what it doesn't answer. Workflow: list_projects or init_project -> get_project -> get_frame / list_images
 to look -> get_transcript, set_captions -> set_plan -> run {step:"run"} -> get_job (wait_s) -> list_images
 kind=audit and get_image to check every audit sheet. Times are seconds on the trimmed timeline; boxes and
 camera states are pixels of the cropped source. Never delete user files; ask before overwriting an output.
@@ -288,6 +290,29 @@ const handler = createMcpHandler(
         const part = start >= 0 ? log.slice(start + 1, end > 0 ? end : undefined) : log;
         return text({ job: j.id, state: j.state, fresh: l.resolvedFresh, report: part.join("\n") });
       }),
+    );
+    server.registerTool(
+      "get_style",
+      {
+        title: "Get style profile",
+        description: "The person's edit style profile (~/.clauditor/style.json): `project` = defaults init_project merges into every new project.json, `notes` = preferences in words (framing, motion, music, voice, captions, outro, trims). Read it before asking the person anything and follow it; ask only what it doesn't answer.",
+        inputSchema: z.object({}),
+        annotations: RO,
+      },
+      () => safe(() => {
+        const s = readStyle();
+        return text(s ? { file: stylePath(), ...s } : { file: stylePath(), missing: true, hint: "no profile yet: ask the person, then save their answers with set_style" });
+      }),
+    );
+
+    server.registerTool(
+      "set_style",
+      {
+        title: "Set style profile",
+        description: "Replace the style profile. Send the whole profile (read it with get_style first and keep what's there). Use it when the person states a lasting preference, with their OK. Per-recording keys (source, voice, trim, crop, output, plan, captions, work) are refused. The previous file is kept as style.json.bak.",
+        inputSchema: StyleSchema,
+      },
+      (style) => safe(() => text({ saved: stylePath(), ...writeStyle(style) })),
     );
   },
   { serverInfo: { name: "clauditor", version: "0.1.0" }, instructions: INSTRUCTIONS },

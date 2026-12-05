@@ -16,7 +16,8 @@ the same steps, validate what you write, return images directly, and the person
 watches your changes live in the studio. Mapping: `clauditor init` = `init_project`,
 `clauditor sheets --at` = `get_frame`, sheets and audit images = `list_images` + `get_image`,
 editing captions.json and plan.json = `set_captions` / `set_plan`, `clauditor <step>` and
-`clauditor run` = `run` then `get_job` with `wait_s`, the anchor report = `get_anchor_report`.
+`clauditor run` = `run` then `get_job` with `wait_s`, the anchor report = `get_anchor_report`,
+`clauditor style` = `get_style` (and `set_style` to save a preference).
 Otherwise use the CLI as below. Either way the method in this file is the same.
 
 Find the CLI: `clauditor` on PATH, else `<repo>/.venv/Scripts/clauditor.exe` (Windows) or
@@ -25,7 +26,16 @@ from the repo. Needs ffmpeg/ffprobe on PATH; an NVIDIA GPU makes transcription f
 On Windows set `PYTHONIOENCODING=utf-8` before commands that print OCR or
 transcript text.
 
-## 1. Ask first (one round), unless the request already answers it
+## 1. Read the person's style, then ask (one round) only what it doesn't answer
+
+Start with their style profile: `clauditor style` (MCP: `get_style`). It holds their
+defaults (`clauditor init` already applies its `project` part to new projects) and
+their preferences in words (`notes`). Treat it as their answers to the questions
+below and follow it; ask only what it leaves open or what this request changes.
+When the person states a lasting preference ("always ...", "from now on ..."),
+offer to save it: edit `~/.clauditor/style.json` (MCP: `set_style` with the whole
+profile). No profile yet? Ask the questions below, then offer to save the answers
+as one (`clauditor style --init` writes a template to start from).
 
 - **Frame**: fit the whole recording into 1920x1080 with black bars (default), or
   fill and crop? Crop the OS taskbar/dock (default yes, `clauditor init` detects it)?
@@ -57,7 +67,9 @@ clauditor init "C:/path/recording.mp4" --outro "C:/path/outro.mp4" --lang hi --o
 Writes `edit-<name>/project.json`, `plan.json`, `captions.json` and prints the
 detected crop, suggested trim, speech span, long pauses and voice loudness. Bandicam's
 separate `VIDEO.mp4.wav` voice track is picked up automatically (it is cleaner).
-Edit `project.json` (format: `templates/project.json` in the repo).
+The style profile fills in outro, language, lower third, audio and look (the
+output says which keys it applied, then prints the style notes); `--outro`/`--lang`
+override it. Edit `project.json` (format: `templates/project.json` in the repo).
 
 ## 3. See the recording cheaply
 

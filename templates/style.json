@@ -1,0 +1,28 @@
+{
+ "about": "Your edit style. clauditor init merges \"project\" into every new project.json; agents read \"notes\" before asking you anything. Copy to ~/.clauditor/style.json (clauditor style --init) and make it yours.",
+ "project": {
+  "lang": "en",
+  "outro": "C:/Brand/outro.mp4",
+  "outro_xfade": 0.5,
+  "fade_out": 1.6,
+  "out_size": [1920, 1080],
+  "music_under_voice_db": 10,
+  "voice_lufs": -16,
+  "voice_peak_db": -3,
+  "voice_fx": "",
+  "audio_codec": "flac",
+  "outro_music_lift_db": 7,
+  "lower_third": {"t": [0.8, 6.2], "title": "Your Name", "subtitle": "Founder, yourproduct"},
+  "style": {"accent": "#FF6A28", "dim": 0.42, "move_s": 0.55},
+  "caption_style": {"size": 44, "margin_v": 52},
+  "crf": 18
+ },
+ "notes": [
+  "Frame: fit the whole recording into 1920x1080 with black bars, never crop content; crop the OS taskbar.",
+  "Motion: quick zooms with motion blur and highlights on what the voice talks about; not overdone.",
+  "Music: subtle, low under the voice, continues under the outro and fades out.",
+  "Voice: keep it as recorded (no denoise, compressor or limiter), lossless FLAC.",
+  "Captions: English, burned in and as .srt.",
+  "Ending: outro with a crossfade, then fade to black."
+ ]
+}

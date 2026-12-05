@@ -49,8 +49,8 @@ back to x264 otherwise (`CLAUDITOR_ENCODER=x264` forces x264).
 
 An agent gets two things: the **skill** (`skills/clauditor/SKILL.md`, the editing
 method: what to ask, how to plan zooms and highlights, how to check the result) and
-the **MCP server** (17 tools to open projects, edit plans and captions, run steps and
-look at frames). The MCP server is `clauditor mcp`, a stdio server that starts the
+the **MCP server** (19 tools to open projects, edit plans and captions, run steps and
+look at frames, plus your style profile). The MCP server is `clauditor mcp`, a stdio server that starts the
 studio in the background when it isn't running (first start can take a minute
 while it builds the UI; its log is `~/.clauditor/studio.log`).
 
@@ -151,6 +151,7 @@ Agents connect as described in [Connect your agent](#connect-your-agent). The to
 | `run`, `get_job`, `cancel_job` | start a step or the whole pipeline, wait for it, read its log, stop it |
 | `get_frame`, `list_images`, `get_image` | look at a source frame (optionally gridded), contact sheets and audit sheets |
 | `get_anchor_report` | what the last OCR anchor run moved, followed or could not find |
+| `get_style`, `set_style` | read or update your style profile (defaults + preferences) |
 
 The studio only listens on 127.0.0.1, refuses requests whose Host or Origin is not
 local, serves no file outside a project (except the project's own source, voice,
@@ -159,11 +160,32 @@ light copy of the source (`work/preview.mp4`: video stream copied, voice as AAC)
 because some recorders write audio browsers can't decode; rendering always uses the
 original files.
 
+## Your edit style
+
+Every person edits a little differently: your outro, your name in the lower third,
+the music you like, the caption language, how much zoom is too much. clauditor keeps
+that in a style profile, `~/.clauditor/style.json`, on your computer and outside this
+repo (it holds your own paths):
+
+- `project`: defaults that `clauditor init` merges into every new `project.json`
+  (flags like `--outro` and `--lang` still win; `--no-style` skips it).
+- `notes`: your preferences in words. Agents read them before asking you anything
+  and only ask what they don't answer.
+
+```powershell
+clauditor style           # show it
+clauditor style --init    # start one from templates/style.json
+```
+
+Tell your agent "from now on ..." and it adds the preference to the profile (MCP
+`set_style`, or by editing the file), so the next edit starts from it. Per-recording
+keys (source, trim, crop, output, ...) are refused. Example: [`templates/style.json`](templates/style.json).
+
 ## Commands
 
 | Command | What it does | Writes |
 |---|---|---|
-| `clauditor init VIDEO [--outro F] [--lang hi] [--out NAME]` | probe the recording: taskbar crop, speech span, pauses, separate voice track | `project.json`, empty `plan.json`, `captions.json` |
+| `clauditor init VIDEO [--outro F] [--lang hi] [--out NAME] [--no-style]` | probe the recording: taskbar crop, speech span, pauses, separate voice track; applies your style profile | `project.json`, empty `plan.json`, `captions.json` |
 | `clauditor sheets project.json [--every 2] [--at t1,t2 --grid]` | timestamped contact sheets, scene changes, gridded full frames | `work/sheets/*.jpg`, `work/scenes.txt` |
 | `clauditor transcribe project.json` | Whisper large-v3 chunked at pauses: native, English, romanised | `work/transcript.txt/.json`, draft `captions.json` |
 | `clauditor captions project.json` | captions -> styled `.ass` (burned in) and `.srt` | `work/captions.ass`, `<output>.en.srt` |
@@ -175,6 +197,7 @@ original files.
 | `clauditor run project.json [--from STEP] [--to STEP]` | captions -> anchor -> render -> audio -> assemble -> audit | |
 | `clauditor ui [--port 3210]` | clauditor studio (web UI) + MCP server for agents | `~/.clauditor/projects.json`, `work/logs/`, `work/preview.mp4` |
 | `clauditor mcp [--port 3210]` | stdio MCP server for agents; starts the studio when needed | |
+| `clauditor style [--init] [--json]` | show your style profile, or start one from the template | `~/.clauditor/style.json` |
 | `clauditor agents [--yes] [--only ...]` | connect your agents (shows the changes, asks first) | the agents' MCP configs, skill copies |
 
 Times are on the trimmed timeline; coordinates are pixels of the cropped source.
@@ -186,6 +209,7 @@ Times are on the trimmed timeline; coordinates are pixels of the cropped source.
 - `plan.json` - camera states, shots and highlights, with optional text anchors
   ([template](templates/plan.json))
 - `captions.json` - `[[start, end, "text"], ...]` ([template](templates/captions.json))
+- `~/.clauditor/style.json` - your style profile ([template](templates/style.json))
 
 ## How the highlights stay in place
 

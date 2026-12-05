@@ -94,3 +94,47 @@ def read_frames(src, start, dur, rate, crop_xywh=None, scale_w=None):
         yield n / rate, np.frombuffer(buf, np.uint8).reshape(h, w, 3)
         n += 1
     pr.kill()
+
+
+# --- personal style profile: ~/.clauditor/style.json (or $CLAUDITOR_HOME/style.json) ---
+# {"project": {defaults merged into every new project.json}, "notes": ["preferences in words"]}
+# It lives outside the repo on purpose: it holds the person's own paths and name.
+STYLE_LOCKED = ("source", "voice", "trim", "crop", "output", "plan", "captions", "captions_ass", "work")
+
+
+def clauditor_home():
+    return os.environ.get("CLAUDITOR_HOME") or os.path.join(os.path.expanduser("~"), ".clauditor")
+
+
+def style_path():
+    return os.path.join(clauditor_home(), "style.json")
+
+
+def load_style():
+    """The style profile, or None when there is none. Raises ValueError when it is broken."""
+    p = style_path()
+    if not os.path.exists(p):
+        return None
+    try:
+        with open(p, encoding="utf-8") as f:
+            s = json.load(f)
+    except Exception as e:
+        raise ValueError(f"{p} is not valid JSON: {e}")
+    if not isinstance(s, dict) or not isinstance(s.get("project", {}), dict) or not isinstance(s.get("notes", []), list):
+        raise ValueError(f"{p} must be {{\"project\": {{...}}, \"notes\": [...]}}")
+    locked = [k for k in s.get("project", {}) if k in STYLE_LOCKED]
+    if locked:
+        raise ValueError(f"{p}: these keys are per recording and can't be in a style: {', '.join(locked)}")
+    return s
+
+
+def apply_style(proj, style):
+    """Merge style["project"] into proj (one level deep for dicts). Returns the keys it set."""
+    keys = []
+    for k, v in (style or {}).get("project", {}).items():
+        if isinstance(v, dict) and isinstance(proj.get(k), dict):
+            proj[k] = {**proj[k], **v}
+        else:
+            proj[k] = v
+        keys.append(k)
+    return keys

@@ -10,6 +10,9 @@ If the `clauditor` MCP server is connected (`clauditor mcp`, or the studio's
 `http://127.0.0.1:3210/mcp`), prefer its tools; the skill maps each CLI step to its tool.
 To connect agents, run `clauditor agents` (see README, "Connect your agent").
 
+Before asking the person anything, read their style profile (`clauditor style`, MCP
+`get_style`) and follow it; save lasting preferences they state to it (with their OK).
+
 Ground rules:
 - Let the CLI do the work. Read its small outputs (`work/transcript.txt`, contact
   sheets, `clauditor anchor` report, audit sheets) instead of extracting frames by hand.
@@ -35,6 +38,8 @@ Ground rules:
   ports the camera in `render.py`; change both together. Check with
   `cd ui && npm run typecheck && npm test`.
 - Keep each command's docstring accurate: it is the `-h`/usage text agents read.
+- The style profile format lives in two places: `load_style`/`apply_style` in
+  `common.py` and `ui/lib/clauditor/style.ts`; change both together.
 - Keep `skills/clauditor/SKILL.md`, `README.md`, `templates/` and the MCP tool descriptions in
   step with any change to a command, option or file format.
 - Test a change on a real recording: `clauditor run project.json`, then read the audit sheets.
