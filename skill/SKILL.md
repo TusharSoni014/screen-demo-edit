@@ -25,7 +25,11 @@ transcript text.
 - **Motion**: zooms, highlights, motion blur - "quick, not too much" is the default
   (0.55 s moves, zoom 1.3-2.0, highlight only what the voice is talking about).
 - **Music**: source (Epidemic Sound MCP if connected), genre/mood, keep it low under
-  the voice (default bed -26 LUFS, ducked), continue under the outro and fade out?
+  the voice (default bed 10 dB under the voice, ducked), continue under the outro and fade out?
+- **Voice quality**: the voice is never processed by default - no denoise, EQ,
+  compressor or limiter, original sample rate, lossless FLAC audio in the output. It
+  only gets as much clean gain as its peaks allow. Only add `voice_fx` (e.g. denoise
+  for a noisy room) or pick AAC (`audio_codec`) if the user asks; say what it changes.
 - **Captions**: language to translate into, burned in + .srt (default), or .srt only.
 - **Outro / intro**: file paths; crossfade 0.5 s and fade to black 1.6 s by default.
 - **Platform**: YouTube/general 16:9 (default), or vertical (then set out_size 1080x1920).
@@ -121,12 +125,14 @@ stale patch after asking). A full `sde render` makes patches unnecessary.
 
 Tell the user: output path and length, the .srt path, trims applied (and any
 deviation from what they asked, with why), voice/music loudness (`sde audio`
-prints them: voice about -16 LUFS, music bed 14-18 dB under it), music track names
+prints them: voice gain, whether the -16 LUFS target was capped to keep the voice
+clean, music bed gap), music track names
 for attribution/licensing, and anything you could not do.
 
 ## Defaults this toolkit was tuned on
 
 1920x1080 60 fps, fit with bars, taskbar cropped, moves 0.55 s with 6-sample motion
 blur, accent `#FF6A28`, spotlight dim 0.42, Inter SemiBold captions in a dark box,
-voice cleaned (highpass, denoise, compressor) to -16 LUFS, music -26 LUFS ducked by
-the voice and lifted 7 dB under the outro, 3 s music fade, x264 crf 18, AAC 320k.
+voice kept as recorded (gain only, true peak <= -3 dBTP, aiming for -16 LUFS when the
+peaks allow), music 10 dB under the voice and ducked by it, lifted 7 dB under the
+outro, 3 s music fade, x264 crf 18, lossless FLAC audio at the voice's sample rate.

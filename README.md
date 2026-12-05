@@ -40,8 +40,8 @@ To use it as a Claude Code skill, copy `skill/SKILL.md` to
 | `sde captions project.json` | captions -> styled `.ass` (burned in) and `.srt` | `work/captions.ass`, `<output>.en.srt` |
 | `sde anchor project.json` | OCR + template tracking: snap highlights and zoom shots to on-screen text | `plan.resolved.json` |
 | `sde render project.json [--start S --end E]` | camera moves, motion blur, highlights, lower third, captions | `work/main.mp4` or `work/patch_S_E.mp4` |
-| `sde audio project.json` | voice clean-up and loudness, music bed ducked under the voice, outro lift and fade | `work/final_audio.wav` |
-| `sde assemble project.json` | main + patches + outro crossfade + fade to black + audio, H.264/AAC | the output file |
+| `sde audio project.json` | voice kept as recorded (clean gain only), music bed ducked under the voice, outro lift and fade | `work/final_audio.wav` |
+| `sde assemble project.json` | main + patches + outro crossfade + fade to black + audio, H.264 + lossless FLAC (or AAC) | the output file |
 | `sde audit project.json` | labelled frames of every highlight and zoom in the output | `work/audit/*.jpg` |
 | `sde run project.json [--from STEP] [--to STEP]` | captions -> anchor -> render -> audio -> assemble -> audit | |
 

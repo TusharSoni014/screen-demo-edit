@@ -1,5 +1,5 @@
 """work/main.mp4 + any work/patch_S_E.mp4 (spliced over main) + outro (crossfade,
-fade to black) + work/final_audio.wav -> project "output" (H.264 + AAC, faststart).
+fade to black) + work/final_audio.wav -> project "output" (H.264 + lossless FLAC audio, faststart).
 
 usage: sde assemble project.json
 """
@@ -57,9 +57,13 @@ else:
 inputs += ["-i", os.path.join(work, "final_audio.wav")]
 ai = len(inputs) // 2 - 1
 out = P(proj, proj["output"])
+# audio: lossless FLAC (24-bit, the voice's sample rate) by default, so the recording keeps its quality;
+# "audio_codec": "aac" gives AAC 320k for players or editors that can't read FLAC in MP4
+ACODEC = (["-c:a", "aac", "-b:a", "320k"] if proj.get("audio_codec", "flac") == "aac"
+          else ["-c:a", "flac", "-sample_fmt", "s32", "-compression_level", "8"])
 cmd = ["ffmpeg", "-v", "error", "-nostats", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", f"{ai}:a",
        "-c:v", "libx264", "-preset", "medium", "-crf", str(proj.get("crf", 18)), "-profile:v", "high", "-pix_fmt", "yuv420p",
-       "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-shortest", out]
+       *ACODEC, "-movflags", "+faststart", "-shortest", out]
 subprocess.run(cmd, check=True)
 d = float(ffprobe(out)["format"]["duration"])
 print(f"wrote {out} ({d:.2f}s, expected {total:.2f}s; patches: {[(s, e) for s, e, _ in patches]})")
