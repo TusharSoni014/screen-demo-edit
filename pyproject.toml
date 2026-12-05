@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,11 @@ name = "screen-demo-edit"
 version = "0.1.0"
 description = "Turn a raw screen recording into a polished demo video: trim, taskbar crop, OCR-anchored zooms and highlights, multilingual captions, ducked music, outro."
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+authors = [{ name = "Tushar Verma" }]
+keywords = ["video", "screen-recording", "ffmpeg", "whisper", "captions", "mcp", "agents"]
 dependencies = [
   "numpy>=1.26",
   "opencv-python>=4.9",
@@ -14,6 +19,9 @@ dependencies = [
   "rapidocr-onnxruntime>=1.2",
   "faster-whisper>=1.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/TusharSoni014/screen-demo-edit"
 
 [project.optional-dependencies]
 cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]

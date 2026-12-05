@@ -9,6 +9,15 @@ All heavy work is done by the `sde` CLI (repo `screen-demo-edit`). Your job is t
 judgment: what to cut, where to zoom, what to highlight, how the captions read.
 Every step writes small files you can read cheaply instead of watching video.
 
+**Two ways to drive it.** If an `sde` MCP server is connected (sde studio, started
+with `sde ui`, serves it at `http://127.0.0.1:3210/mcp`), use its tools: they do
+the same steps, validate what you write, return images directly, and the person
+watches your changes live in the studio. Mapping: `sde init` = `init_project`,
+`sde sheets --at` = `get_frame`, sheets and audit images = `list_images` + `get_image`,
+editing captions.json and plan.json = `set_captions` / `set_plan`, `sde <step>` and
+`sde run` = `run` then `get_job` with `wait_s`, the anchor report = `get_anchor_report`.
+Otherwise use the CLI as below. Either way the method in this file is the same.
+
 Find the CLI: `sde` on PATH, else `<repo>/.venv/Scripts/sde.exe` (Windows) or
 `<repo>/.venv/bin/sde`. If neither exists, run `scripts/setup.ps1` (or `setup.sh`)
 from the repo. Needs ffmpeg/ffprobe on PATH; an NVIDIA GPU makes transcription fast.
@@ -120,6 +129,10 @@ sde assemble project.json && sde audit project.json
 ```
 `assemble` splices patches over `work/main.mp4` (they must not overlap; delete a
 stale patch after asking). A full `sde render` makes patches unnecessary.
+
+Suggest `sde ui` to the person when they want to review or tweak the edit
+themselves: its camera view shows zooms, highlights and captions on the source
+without rendering, and edits saved there land in the same files.
 
 ## 8. Report
 

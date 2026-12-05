@@ -6,14 +6,21 @@ spotlight highlights that follow on-screen text (OCR), a lower third, translated
 captions (burned in + `.srt`), a ducked music bed and an outro with a crossfade
 and fade to black.
 
-It is built so an AI agent (Claude Code, Codex, any agent with a shell) can do the
-whole edit while reading small text and image files instead of watching video.
-The agent workflow is in [`skill/SKILL.md`](skill/SKILL.md).
+It is built so an AI agent (Claude Code, Codex, Cursor, any agent with a shell or an
+MCP client) can do the whole edit while reading small text and image files instead
+of watching video. The agent workflow is in [`skill/SKILL.md`](skill/SKILL.md).
+
+**sde studio** (`sde ui`) is a local web app for the person: it previews the edit
+through the same virtual camera the renderer uses (zooms and highlight boxes drawn
+live, before anything renders), lets you fix captions, shots and boxes, runs the
+steps with live logs and shows the audit sheets. It also serves an **MCP server**,
+so an agent can drive the same projects with tools while you watch its changes
+appear.
 
 ## Install
 
 Needs Python 3.10+ and ffmpeg/ffprobe on PATH. An NVIDIA GPU makes Whisper fast
-(CPU works, about 5x slower).
+(CPU works, about 5x slower). The studio (`sde ui`) also needs Node.js 20+.
 
 ```powershell
 ./scripts/setup.ps1            # Windows: .venv + pip install -e .[cuda]
@@ -30,6 +37,38 @@ back to x264 otherwise (`SDE_ENCODER=x264` forces x264).
 To use it as a Claude Code skill, copy `skill/SKILL.md` to
 `~/.claude/skills/screen-demo-edit/SKILL.md`. Other agents: see `AGENTS.md`.
 
+## sde studio and MCP
+
+```powershell
+sde ui                 # http://127.0.0.1:3210 (first start installs and builds the UI)
+sde ui --port 3300     # another port; --dev for hot reload; --no-open to skip the browser tab
+```
+
+Connect an agent to the MCP server while the studio runs:
+
+```powershell
+claude mcp add --transport http sde http://127.0.0.1:3210/mcp     # Claude Code
+```
+Other clients take the URL `http://127.0.0.1:3210/mcp` (Streamable HTTP); stdio-only
+clients can use `npx mcp-remote http://127.0.0.1:3210/mcp`.
+
+| MCP tool | What it does |
+|---|---|
+| `list_projects`, `open_project`, `init_project` | find, add or create projects (`init_project` runs `sde init`) |
+| `get_project`, `update_project` | project.json, problems, file status, recent jobs; merge changes |
+| `get_plan`, `set_plan` | read or replace plan.json (validated), or read plan.resolved.json |
+| `get_captions`, `set_captions`, `get_transcript` | captions with overlap/speed warnings; Whisper transcript |
+| `run`, `get_job`, `cancel_job` | start a step or the whole pipeline, wait for it, read its log, stop it |
+| `get_frame`, `list_images`, `get_image` | look at a source frame (optionally gridded), contact sheets and audit sheets |
+| `get_anchor_report` | what the last OCR anchor run moved, followed or could not find |
+
+The studio only listens on 127.0.0.1, refuses requests whose Host or Origin is not
+local, serves no file outside a project (except the project's own source, voice,
+outro and output) and runs only the `sde` CLI with fixed arguments. The preview plays a
+light copy of the source (`work/preview.mp4`: video stream copied, voice as AAC),
+because some recorders write audio browsers can't decode; rendering always uses the
+original files.
+
 ## Commands
 
 | Command | What it does | Writes |
@@ -44,6 +83,7 @@ To use it as a Claude Code skill, copy `skill/SKILL.md` to
 | `sde assemble project.json` | main + patches + outro crossfade + fade to black + audio, H.264 + lossless FLAC (or AAC) | the output file |
 | `sde audit project.json` | labelled frames of every highlight and zoom in the output | `work/audit/*.jpg` |
 | `sde run project.json [--from STEP] [--to STEP]` | captions -> anchor -> render -> audio -> assemble -> audit | |
+| `sde ui [--port 3210]` | sde studio (web UI) + MCP server for agents | `~/.sde/projects.json`, `work/logs/`, `work/preview.mp4` |
 
 Times are on the trimmed timeline; coordinates are pixels of the cropped source.
 
@@ -64,7 +104,13 @@ box moves with the content and only shows while the text is on screen. Zoom shot
 can anchor too: a popup zoom starts when the popup's title appears and returns to
 the full view when it closes. OCR results are cached, so reruns only scan what changed.
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Ideas and bug reports are welcome as issues.
+
 ## Licence
 
-Code: no licence chosen yet (private repo; pick one before making it public). Bundled font Inter (`src/screen_demo_edit/fonts`): SIL Open Font Licence,
-see `OFL.txt`. Music, recordings and outros are never part of this repo.
+MIT, see [`LICENSE`](LICENSE). The bundled Inter font is under the SIL Open Font
+Licence (`src/screen_demo_edit/fonts/OFL.txt`); dependencies keep their own licences,
+listed in [`THIRD_PARTY.md`](THIRD_PARTY.md). Music, recordings and outros are never
+part of this repo.

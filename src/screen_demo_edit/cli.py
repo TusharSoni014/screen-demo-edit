@@ -8,14 +8,15 @@ Pipeline (each step reads project.json):
   anchor            OCR: snap highlights/zooms to on-screen text -> plan.resolved.json
   render            zooms, motion blur, highlights, lower third, captions -> work/main.mp4
                     (--start/--end renders a patch that assemble splices in)
-  audio             voice clean-up + ducked music bed + outro lift/fade
+  audio             voice kept as recorded (clean gain) + ducked music bed + outro lift/fade
   assemble          main + patches + outro crossfade + fade to black + audio -> output
   audit             contact sheets of every highlight/zoom in the output, for checking
   run               captions -> anchor -> render -> audio -> assemble -> audit
+  ui                sde studio: local web UI + MCP server for agents (needs Node.js 20+)
 """
 import runpy, subprocess, sys
 
-CMDS = ["init", "sheets", "transcribe", "captions", "anchor", "render", "audio", "assemble", "audit"]
+CMDS = ["init", "sheets", "transcribe", "captions", "anchor", "render", "audio", "assemble", "audit", "ui"]
 PIPE = ["captions", "anchor", "render", "audio", "assemble", "audit"]
 
 def main():
