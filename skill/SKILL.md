@@ -1,0 +1,129 @@
+---
+name: screen-demo-edit
+description: Edit a narrated screen recording (product demo, tutorial, walkthrough) into a finished video with the `sde` CLI - trim, crop the taskbar, fit to 1080p, quick zooms with motion blur, OCR-anchored highlight boxes, a lower third, translated burned-in captions plus .srt, a ducked music bed, an outro with crossfade and fade to black. Use when someone asks to edit, polish, caption, translate, add music or an outro to a screen recording (Bandicam, OBS, Loom, QuickTime), or to fix zooms or highlights that land in the wrong place.
+---
+
+# Screen demo edit
+
+All heavy work is done by the `sde` CLI (repo `screen-demo-edit`). Your job is the
+judgment: what to cut, where to zoom, what to highlight, how the captions read.
+Every step writes small files you can read cheaply instead of watching video.
+
+Find the CLI: `sde` on PATH, else `<repo>/.venv/Scripts/sde.exe` (Windows) or
+`<repo>/.venv/bin/sde`. If neither exists, run `scripts/setup.ps1` (or `setup.sh`)
+from the repo. Needs ffmpeg/ffprobe on PATH; an NVIDIA GPU makes transcription fast.
+On Windows set `PYTHONIOENCODING=utf-8` before commands that print OCR or
+transcript text.
+
+## 1. Ask first (one round), unless the request already answers it
+
+- **Frame**: fit the whole recording into 1920x1080 with black bars (default), or
+  fill and crop? Crop the OS taskbar/dock (default yes, `sde init` detects it)?
+- **Trim**: where does the real content start and end? `sde init` prints
+  first/last speech; never cut inside a sentence. If the user says "cut the last 5 s"
+  but speech runs into them, say so and propose the speech end + 0.4 s.
+- **Motion**: zooms, highlights, motion blur - "quick, not too much" is the default
+  (0.55 s moves, zoom 1.3-2.0, highlight only what the voice is talking about).
+- **Music**: source (Epidemic Sound MCP if connected), genre/mood, keep it low under
+  the voice (default bed -26 LUFS, ducked), continue under the outro and fade out?
+- **Captions**: language to translate into, burned in + .srt (default), or .srt only.
+- **Outro / intro**: file paths; crossfade 0.5 s and fade to black 1.6 s by default.
+- **Platform**: YouTube/general 16:9 (default), or vertical (then set out_size 1080x1920).
+- **Lower third**: name and role for the first seconds? (optional)
+- Edge cases to raise if they apply: the output file already exists (overwrite?),
+  speech in the part the user asked to cut, no separate voice track, mixed
+  languages, a secret/API key/email visible on screen (blur? - not supported by
+  sde yet, flag it), music shorter than the video (sde crossfades several tracks).
+
+## 2. Create the project
+
+```
+sde init "C:/path/recording.mp4" --outro "C:/path/outro.mp4" --lang hi --out "name - edited.mp4"
+```
+Writes `edit-<name>/project.json`, `plan.json`, `captions.json` and prints the
+detected crop, suggested trim, speech span, long pauses and voice loudness. Bandicam's
+separate `VIDEO.mp4.wav` voice track is picked up automatically (it is cleaner).
+Edit `project.json` (format: `templates/project.json` in the repo).
+
+## 3. See the recording cheaply
+
+```
+sde sheets project.json                 # contact sheets every 2 s + work/scenes.txt
+sde sheets project.json --at 72,78.5 --grid   # full frames with a 100 px grid
+```
+Read the sheets (30 tiles each) and `work/scenes.txt` (scene-change times: popups,
+dialogs, page loads). Use `--grid` frames to read box coordinates. All coordinates
+are in pixels of the **cropped source**; all times are on the **trimmed timeline**.
+
+## 4. Transcript and captions
+
+```
+sde transcribe project.json             # Whisper large-v3, chunked at pauses
+```
+Read `work/transcript.txt` (compact: N native, E Whisper English, R romanised per
+chunk). For code-mixed speech (Hinglish etc.) the E line is often wrong: translate
+from N and R yourself. It drafts `captions.json` (`[[start, end, "text"], ...]`)
+when that file is empty; rewrite each line as natural English, max ~80 chars and
+~2 lines, at most ~22 chars/s, no overlaps, brand names spelled the way the brand
+writes them. Then `sde captions project.json` (also run by `sde run`), which
+warns about overlaps and fast lines.
+
+## 5. Music (Epidemic Sound MCP)
+
+SearchRecordings with mood/genre words (e.g. "lofi hip hop chill beats", "subtle
+hip hop instrumental"), prefer instrumental tracks with no vocals, and enough
+total length for main + outro (two tracks are crossfaded). DownloadRecording into
+`<project>/music/`, list them in `project.json` "music". Never commit music to a repo.
+
+## 6. Plan the camera and highlights (`plan.json`)
+
+Format: `templates/plan.json` in the repo.
+- `states`: named camera positions `[center_x, center_y, zoom]`; `F` = full frame.
+- `shots`: `[t, "STATE"]`, sorted; the camera eases to each state over `move_s`
+  with motion blur. Return to `F` between topics. Hold a zoom ≥ 2 s.
+- `highlights`: spotlight boxes (dims the rest, accent ring). Static form
+  `[t0, t1, [x0,y0,x1,y1]]` only for things that never move.
+- **Prefer text anchors** for anything that appears, scrolls or moves: a highlight
+  `{"t0","t1","text": "Deep search", "expand": [l,t,r,b]}` follows that text and is
+  shown only while it is visible; a shot `{"t","state","anchor": {"text" | "any",
+  "region", "until_gone", "search": [before, after]}}` starts when the text appears
+  (popups, dialogs) and returns to F when it is gone. Options: `match`
+  (contains/exact/regex), `x_span` / `region` to pick the right occurrence, `box`
+  position hint, `thresh` (tracking looseness, default 0.72, try 0.55 for small
+  buttons that change state).
+- Then `sde anchor project.json` writes `plan.resolved.json` and prints every
+  change (`H3 'Deep search' 77.6-79.7 -> 77.9-79.7 (follows, moved 11px)`,
+  `S44 POP 273.3 -> 272.05, back to F at 273.20`). Read the report: a shot that
+  moved by seconds, or "not found", means the text or timing is wrong - check
+  with `sde sheets --at`.
+
+## 7. Render, assemble, check
+
+```
+sde run project.json                    # captions, anchor, render, audio, assemble, audit
+sde run project.json --from render      # skip steps that are already done
+```
+Render is ~2x realtime at 1440p source. Then **look at every** `work/audit/audit_XX.jpg`:
+each highlight at start/middle/end and each zoom shot's middle, labelled. A box on
+empty space, the wrong row, or a zoom on a blank area is a bug: fix `plan.json`,
+`sde anchor`, then re-render only that span:
+```
+sde render project.json --start 270 --end 285    # writes work/patch_270_285.mp4
+sde assemble project.json && sde audit project.json
+```
+`assemble` splices patches over `work/main.mp4` (they must not overlap; delete a
+stale patch after asking). A full `sde render` makes patches unnecessary.
+
+## 8. Report
+
+Tell the user: output path and length, the .srt path, trims applied (and any
+deviation from what they asked, with why), voice/music loudness (`sde audio`
+prints them: voice about -16 LUFS, music bed 14-18 dB under it), music track names
+for attribution/licensing, and anything you could not do.
+
+## Defaults this toolkit was tuned on
+
+1920x1080 60 fps, fit with bars, taskbar cropped, moves 0.55 s with 6-sample motion
+blur, accent `#FF6A28`, spotlight dim 0.42, Inter SemiBold captions in a dark box,
+voice cleaned (highpass, denoise, compressor) to -16 LUFS, music -26 LUFS ducked by
+the voice and lifted 7 dB under the outro, 3 s music fade, x264 crf 18, AAC 320k.

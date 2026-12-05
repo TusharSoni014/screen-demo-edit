@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "screen-demo-edit"
+version = "0.1.0"
+description = "Turn a raw screen recording into a polished demo video: trim, taskbar crop, OCR-anchored zooms and highlights, multilingual captions, ducked music, outro."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python>=4.9",
+  "pillow>=10",
+  "rapidocr-onnxruntime>=1.2",
+  "faster-whisper>=1.0",
+]
+
+[project.optional-dependencies]
+cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
+
+[project.scripts]
+sde = "screen_demo_edit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+screen_demo_edit = ["fonts/*.ttf", "fonts/*.txt"]
