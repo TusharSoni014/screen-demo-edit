@@ -1,0 +1,14 @@
+{
+  "name": "clauditor",
+  "owner": { "name": "Tushar Verma", "url": "https://github.com/TusharSoni014" },
+  "metadata": { "description": "clauditor: screen recording editing for AI agents" },
+  "plugins": [
+    {
+      "name": "clauditor",
+      "source": "./",
+      "description": "Edit narrated screen recordings into finished videos: OCR-anchored zooms and highlights, translated captions, music, outro. Adds the clauditor skill and MCP server.",
+      "version": "0.1.0",
+      "license": "MIT"
+    }
+  ]
+}

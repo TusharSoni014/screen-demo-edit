@@ -1,16 +1,16 @@
 """Contact sheets that show every highlight (start / middle / end) and every zoom
 shot (middle) of a rendered video, labelled, so placement can be checked at a glance.
 
-usage: sde audit project.json [--video FILE] [--only h|s] [--cols 4]
+usage: clauditor audit project.json [--video FILE] [--only h|s] [--cols 4]
 Checks the final output (or --video, e.g. work/main.mp4) against the resolved plan.
 Writes work/audit/audit_XX.jpg and prints their paths. Look at every sheet: a box
 that sits on empty space, on the wrong row, or a zoom on a blank area is a bug.
 """
 import argparse, json, os, subprocess
 import numpy as np, cv2
-from screen_demo_edit.common import load_project, P, plan_path
+from clauditor.common import load_project, P, plan_path
 
-ap = argparse.ArgumentParser(prog="sde audit")
+ap = argparse.ArgumentParser(prog="clauditor audit")
 ap.add_argument("project")
 ap.add_argument("--video", default=None)
 ap.add_argument("--offset", type=float, default=0.0)

@@ -1,18 +1,20 @@
-/** How to start the Python `sde` CLI, and which commands the studio may run. */
+/** How to start the Python `clauditor` CLI, and which commands the studio may run. */
 import fs from "node:fs";
 import path from "node:path";
 
 export type Launcher = { cmd: string; pre: string[] };
 
-/** `sde ui` sets SDE_PYTHON (its own interpreter). Else the repo's .venv, else `sde` on PATH. */
+/** `clauditor ui` sets CLAUDITOR_PYTHON (its own interpreter). Else the repo's .venv, else `clauditor` on PATH. */
 export function findSde(): Launcher {
-  if (process.env.SDE_PYTHON) return { cmd: process.env.SDE_PYTHON, pre: ["-m", "screen_demo_edit.cli"] };
-  if (process.env.SDE_BIN) return { cmd: process.env.SDE_BIN, pre: [] };
-  const repo = process.env.SDE_REPO || path.resolve(process.cwd(), "..");
-  for (const c of [path.join(repo, ".venv", "Scripts", "sde.exe"), path.join(repo, ".venv", "bin", "sde")]) {
+  const py = process.env.CLAUDITOR_PYTHON || process.env.SDE_PYTHON;
+  if (py) return { cmd: py, pre: ["-m", "clauditor.cli"] };
+  const bin = process.env.CLAUDITOR_BIN || process.env.SDE_BIN;
+  if (bin) return { cmd: bin, pre: [] };
+  const repo = process.env.CLAUDITOR_REPO || process.env.SDE_REPO || path.resolve(process.cwd(), "..");
+  for (const c of [path.join(repo, ".venv", "Scripts", "clauditor.exe"), path.join(repo, ".venv", "bin", "clauditor")]) {
     if (fs.existsSync(/*turbopackIgnore: true*/ c)) return { cmd: c, pre: [] };
   }
-  return { cmd: process.platform === "win32" ? "sde.exe" : "sde", pre: [] };
+  return { cmd: process.platform === "win32" ? "clauditor.exe" : "clauditor", pre: [] };
 }
 
 export const PIPE = ["captions", "anchor", "render", "audio", "assemble", "audit"] as const;

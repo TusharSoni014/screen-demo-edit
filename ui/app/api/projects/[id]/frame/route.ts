@@ -1,10 +1,10 @@
 import { handle } from "@/lib/http";
-import { frame } from "@/lib/sde/service";
+import { frame } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
-/** ?t=<trimmed seconds>&grid=1 -> JPEG of the cropped source (via `sde sheets --at`). */
+/** ?t=<trimmed seconds>&grid=1 -> JPEG of the cropped source (via `clauditor sheets --at`). */
 export const GET = (req: Request, { params }: Ctx) =>
   handle(async () => {
     const q = new URL(req.url).searchParams;

@@ -3,7 +3,7 @@ per chunk: native transcript, Whisper's English translation, and a romanised/Eng
 read (best for Hinglish and other code-mixed speech). Also writes a DRAFT
 captions.json from the translation pass so the agent only has to polish wording.
 
-usage: sde transcribe project.json [--lang hi] [--model large-v3] [--max-chunk 10]
+usage: clauditor transcribe project.json [--lang hi] [--model large-v3] [--max-chunk 10]
                                    [--force-draft]
 writes work/transcript.json, work/transcript.txt (compact, cheap to read) and
 captions.json (only if it is empty, unless --force-draft).
@@ -11,9 +11,9 @@ Needs an NVIDIA GPU for speed (falls back to CPU int8, ~5x slower).
 """
 import argparse, json, os, re, subprocess
 import numpy as np
-from screen_demo_edit.common import load_project, P, trim, add_cuda_dlls
+from clauditor.common import load_project, P, trim, add_cuda_dlls
 
-ap = argparse.ArgumentParser(prog="sde transcribe")
+ap = argparse.ArgumentParser(prog="clauditor transcribe")
 ap.add_argument("project")
 ap.add_argument("--lang", default=None)
 ap.add_argument("--model", default="large-v3")

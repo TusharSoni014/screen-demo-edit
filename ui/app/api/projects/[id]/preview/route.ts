@@ -1,6 +1,6 @@
 import { handle, json } from "@/lib/http";
-import { ensurePreview, previewState } from "@/lib/sde/preview";
-import { requireProject } from "@/lib/sde/service";
+import { ensurePreview, previewState } from "@/lib/clauditor/preview";
+import { requireProject } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };

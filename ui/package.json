@@ -1,9 +1,9 @@
 {
-  "name": "sde-studio",
+  "name": "clauditor",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Local web UI and MCP server for screen-demo-edit (sde)",
+  "description": "Local web UI and MCP server for clauditor (clauditor)",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3210",
     "build": "next build",

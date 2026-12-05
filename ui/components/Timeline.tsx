@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef } from "react";
-import { highlightList } from "@/lib/sde/camera";
+import { highlightList } from "@/lib/clauditor/camera";
 import { fmtTime } from "@/lib/client/api";
 
 export type Selection =

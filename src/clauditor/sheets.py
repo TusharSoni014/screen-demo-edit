@@ -1,15 +1,15 @@
 """Look at a recording cheaply: timestamped contact sheets + a list of scene changes.
 
-usage: sde sheets project.json [--every 2] [--cols 5] [--rows 6] [--width 384]
-       sde sheets project.json --at 72,78.5,92 [--grid]      (full-res frames at times)
+usage: clauditor sheets project.json [--every 2] [--cols 5] [--rows 6] [--width 384]
+       clauditor sheets project.json --at 72,78.5,92 [--grid]      (full-res frames at times)
 Times are on the trimmed timeline. Writes work/sheets/*.jpg and work/scenes.txt.
 --grid draws a 100 px grid labelled in cropped-source pixels so boxes can be read off.
 """
 import argparse, os, subprocess
 import numpy as np, cv2
-from screen_demo_edit.common import load_project, P, trim, crop, read_frames
+from clauditor.common import load_project, P, trim, crop, read_frames
 
-ap = argparse.ArgumentParser(prog="sde sheets")
+ap = argparse.ArgumentParser(prog="clauditor sheets")
 ap.add_argument("project")
 ap.add_argument("--every", type=float, default=2.0)
 ap.add_argument("--cols", type=int, default=5)

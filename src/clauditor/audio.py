@@ -6,7 +6,7 @@ allow (true peak stays at or under voice_peak_db), so nothing is squashed.
 The music bed (tracks crossfaded, set a fixed gap under the voice, ducked while
 you talk, lifted under the outro, faded out with the picture) is mixed under it.
 
-usage: sde audio project.json
+usage: clauditor audio project.json
 project keys:
   voice            separate voice file (else the source's audio); Bandicam's VIDEO.mp4.wav is lossless
   voice_lufs       loudness to aim for (-16); reached only if the peaks allow it
@@ -19,7 +19,7 @@ Prints the measured levels so the voice/music gap can be reported.
 """
 import os, re, subprocess, sys
 
-from screen_demo_edit.common import load_project, P, trim, main_dur, ffprobe, lufs
+from clauditor.common import load_project, P, trim, main_dur, ffprobe, lufs
 
 proj = load_project(sys.argv[1])
 work = P(proj, proj.get("work", "work")); os.makedirs(work, exist_ok=True)

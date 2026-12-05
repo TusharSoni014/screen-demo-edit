@@ -60,7 +60,7 @@ export default function ProjectList() {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="text-2xl font-semibold">sde studio</h1>
+      <h1 className="text-2xl font-semibold">clauditor studio</h1>
       <p className="mt-1 max-w-[62ch] text-muted">
         Review and run your screen demo edits. Agents work on the same projects through MCP, and their changes show up here as they make them.
       </p>
@@ -118,7 +118,7 @@ export default function ProjectList() {
 
         <form onSubmit={create} className="rounded-lg border border-line bg-panel p-4">
           <h2 className="font-semibold">Start from a recording</h2>
-          <p className="mt-1 text-xs text-muted">Runs <code>sde init</code>: finds the taskbar, the speech span and a separate voice track.</p>
+          <p className="mt-1 text-xs text-muted">Runs <code>clauditor init</code>: finds the taskbar, the speech span and a separate voice track.</p>
           {([
             ["video", "Recording (full path)", "D:\\Recordings\\demo.mp4"],
             ["outro", "Outro video (optional)", "D:\\Brand\\outro.mp4"],
@@ -144,27 +144,33 @@ export default function ProjectList() {
 }
 
 function McpHelp({ origin }: { origin: string }) {
-  const cmd = `claude mcp add --transport http sde ${origin}/mcp`;
-  const [copied, setCopied] = useState(false);
   return (
     <section className="mt-8 rounded-lg border border-line p-4" aria-labelledby="mcp-h">
       <h2 id="mcp-h" className="font-semibold">Connect an agent</h2>
       <p className="mt-1 max-w-[70ch] text-sm text-muted">
-        The MCP server runs at <span className="text-ink">{origin}/mcp</span> while this page is open. For Claude Code:
+        Run this in a terminal to connect Claude Code, Codex, Cursor, Gemini CLI, VS Code, Claude Desktop or Windsurf. It shows what it will change and asks first.
       </p>
-      <div className="mt-2 flex items-center gap-2 rounded-md bg-bg px-3 py-2 text-sm">
-        <code className="min-w-0 flex-1 truncate">{cmd}</code>
-        <button
-          className="btn px-2"
-          aria-label="Copy command"
-          onClick={() => navigator.clipboard.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
-        >
-          {copied ? <Check className="size-4 text-good" /> : <Copy className="size-4" />}
-        </button>
-      </div>
-      <p className="mt-2 text-xs text-muted">
-        Clients that only speak stdio can use <code>npx mcp-remote {origin}/mcp</code>.
+      <CopyLine text="clauditor agents" label="Copy the setup command" />
+      <p className="mt-3 max-w-[70ch] text-sm text-muted">
+        Any other MCP client can run <code>clauditor mcp</code> over stdio, or connect to <span className="text-ink">{origin}/mcp</span> while the studio runs:
       </p>
+      <CopyLine text={`claude mcp add --transport http clauditor ${origin}/mcp`} label="Copy the HTTP command" />
     </section>
+  );
+}
+
+function CopyLine({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-2 flex items-center gap-2 rounded-md bg-bg px-3 py-2 text-sm">
+      <code className="min-w-0 flex-1 truncate">{text}</code>
+      <button
+        className="btn px-2"
+        aria-label={label}
+        onClick={() => navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
+      >
+        {copied ? <Check className="size-4 text-good" /> : <Copy className="size-4" />}
+      </button>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { handle, json } from "@/lib/http";
-import { cancelJob, getJob, waitJob } from "@/lib/sde/jobs";
+import { cancelJob, getJob, waitJob } from "@/lib/clauditor/jobs";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ job: string }> };

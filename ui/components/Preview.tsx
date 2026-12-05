@@ -6,7 +6,7 @@
  * motion blur, highlight ring simplified).
  */
 import { useEffect, useMemo, useRef } from "react";
-import { boxAt, highlightList, makeCamera, ease, type ResolvedHighlight } from "@/lib/sde/camera";
+import { boxAt, highlightList, makeCamera, ease, type ResolvedHighlight } from "@/lib/clauditor/camera";
 
 export type PreviewMode = "edit" | "camera";
 type PlanLike = { states: Record<string, number[]>; shots: unknown[]; highlights?: unknown[] };

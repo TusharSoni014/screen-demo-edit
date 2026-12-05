@@ -1,7 +1,7 @@
 import { body, handle, json } from "@/lib/http";
-import { RunRequestSchema } from "@/lib/sde/requests";
-import { formatZodError } from "@/lib/sde/schema";
-import { jobs, run } from "@/lib/sde/service";
+import { RunRequestSchema } from "@/lib/clauditor/requests";
+import { formatZodError } from "@/lib/clauditor/schema";
+import { jobs, run } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };

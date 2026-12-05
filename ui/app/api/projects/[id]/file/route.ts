@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { Readable } from "node:stream";
 import { handle, json } from "@/lib/http";
-import { mimeOf, resolveServable } from "@/lib/sde/files";
-import { requireProject } from "@/lib/sde/service";
+import { mimeOf, resolveServable } from "@/lib/clauditor/files";
+import { requireProject } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };

@@ -1,11 +1,11 @@
 """work/main.mp4 + any work/patch_S_E.mp4 (spliced over main) + outro (crossfade,
 fade to black) + work/final_audio.wav -> project "output" (H.264 + lossless FLAC audio, faststart).
 
-usage: sde assemble project.json
+usage: clauditor assemble project.json
 """
 import glob, os, re, subprocess, sys
 
-from screen_demo_edit.common import load_project, P, main_dur, out_size, fps, ffprobe
+from clauditor.common import load_project, P, main_dur, out_size, fps, ffprobe
 
 proj = load_project(sys.argv[1])
 work = P(proj, proj.get("work", "work"))

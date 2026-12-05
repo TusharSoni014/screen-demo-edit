@@ -1,15 +1,15 @@
 """Render the main (pre-outro) part: crop, virtual-camera zooms with motion blur,
 spotlight highlights, lower third, burned-in captions.
 
-usage: sde render project.json [--start S --end E] [--out FILE]
+usage: clauditor render project.json [--start S --end E] [--out FILE]
   Full render writes work/main.mp4. A partial render (--start/--end) writes
-  work/patch_S_E.mp4; `sde assemble` splices patches over main automatically.
+  work/patch_S_E.mp4; `clauditor assemble` splices patches over main automatically.
 """
 import argparse, json, math, os, subprocess, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
-from screen_demo_edit.common import load_project, P, trim, crop, out_size, fps, plan_path, main_dur
+from clauditor.common import load_project, P, trim, crop, out_size, fps, plan_path, main_dur
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
@@ -55,7 +55,7 @@ STATES = {k: tuple(v) for k, v in plan["states"].items()}
 STATES.setdefault("F", (SW / 2, SH / 2, 1.0))
 if any(isinstance(s, dict) for s in plan["shots"]) or any(isinstance(h, dict) and h.get("text") for h in plan.get("highlights", [])):
     sys.exit("plan.json has text anchors that are not resolved yet (or plan.json is newer than "
-             "plan.resolved.json): run `sde anchor project.json` first")
+             "plan.resolved.json): run `clauditor anchor project.json` first")
 SHOTS = sorted(([s[0], s[1]] for s in plan["shots"]), key=lambda s: s[0])
 HL = []
 for h in plan.get("highlights", []):
@@ -109,7 +109,7 @@ def _nvenc_ok():
                         "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True)
     return r.returncode == 0
 ENC = (["-c:v", "h264_nvenc", "-preset", "p7", "-tune", "hq", "-rc", "vbr", "-cq", "16", "-b:v", "0"]
-       if os.environ.get("SDE_ENCODER", "auto") != "x264" and _nvenc_ok()
+       if os.environ.get("CLAUDITOR_ENCODER", os.environ.get("SDE_ENCODER", "auto")) != "x264" and _nvenc_ok()
        else ["-c:v", "libx264", "-preset", "fast", "-crf", "14"])
 
 # ---- lower third ----

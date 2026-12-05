@@ -1,0 +1,26 @@
+{
+  "name": "clauditor",
+  "version": "0.1.0",
+  "description": "Edit narrated screen recordings into finished videos: OCR-anchored zooms and highlights, translated captions, music, outro. Adds the clauditor skill and MCP server.",
+  "author": {
+    "name": "Tushar Verma",
+    "url": "https://github.com/TusharSoni014"
+  },
+  "homepage": "https://github.com/TusharSoni014/clauditor",
+  "repository": "https://github.com/TusharSoni014/clauditor",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "screen-recording",
+    "captions",
+    "ffmpeg",
+    "whisper",
+    "mcp"
+  ],
+  "network": {
+    "hosts": [
+      "127.0.0.1",
+      "huggingface.co"
+    ]
+  }
+}

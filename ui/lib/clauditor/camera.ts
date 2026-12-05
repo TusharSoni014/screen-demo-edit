@@ -64,7 +64,7 @@ export function makeCamera(plan: PlanLike, SW: number, SH: number, moveS = 0.55)
   };
 }
 
-/** Highlight box at time t (follows "keys" from sde anchor when present). */
+/** Highlight box at time t (follows "keys" from clauditor anchor when present). */
 export function boxAt(h: ResolvedHighlight, t: number): Box | null {
   const ks = h.keys;
   if (!ks || !ks.length) return h.box ?? null;

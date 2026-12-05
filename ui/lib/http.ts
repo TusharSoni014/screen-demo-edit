@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { NotFound } from "./sde/service";
+import { NotFound } from "./clauditor/service";
 
 export const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 

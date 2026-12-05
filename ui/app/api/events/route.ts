@@ -1,5 +1,5 @@
-import { subscribe, type SdeEvent } from "@/lib/sde/events";
-import { requireProject } from "@/lib/sde/service";
+import { subscribe, type SdeEvent } from "@/lib/clauditor/events";
+import { requireProject } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 

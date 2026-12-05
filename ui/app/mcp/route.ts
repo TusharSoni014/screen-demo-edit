@@ -1,29 +1,29 @@
 /**
  * MCP server (Streamable HTTP) at http://127.0.0.1:3210/mcp.
- * Every tool goes through lib/sde, the same code the UI uses, so whatever an agent
+ * Every tool goes through lib/clauditor, the same code the UI uses, so whatever an agent
  * changes shows up live in the open studio.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import { listImages, resolveServable } from "@/lib/sde/files";
-import { cancelJob, getJob, jobLog, waitJob } from "@/lib/sde/jobs";
-import { saveCaptions, savePlan, updateProject } from "@/lib/sde/project";
-import { addProject } from "@/lib/sde/registry";
-import { RunRequestSchema } from "@/lib/sde/requests";
-import { formatZodError } from "@/lib/sde/schema";
-import { frame, initProject, jobs, requireProject, run, summaries, workDir } from "@/lib/sde/service";
+import { listImages, resolveServable } from "@/lib/clauditor/files";
+import { cancelJob, getJob, jobLog, waitJob } from "@/lib/clauditor/jobs";
+import { saveCaptions, savePlan, updateProject } from "@/lib/clauditor/project";
+import { addProject } from "@/lib/clauditor/registry";
+import { RunRequestSchema } from "@/lib/clauditor/requests";
+import { formatZodError } from "@/lib/clauditor/schema";
+import { frame, initProject, jobs, requireProject, run, summaries, workDir } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const INSTRUCTIONS = `sde studio edits narrated screen recordings (zooms, OCR-anchored highlights,
+const INSTRUCTIONS = `clauditor studio edits narrated screen recordings (zooms, OCR-anchored highlights,
 captions, music, outro). Workflow: list_projects or init_project -> get_project -> get_frame / list_images
 to look -> get_transcript, set_captions -> set_plan -> run {step:"run"} -> get_job (wait_s) -> list_images
 kind=audit and get_image to check every audit sheet. Times are seconds on the trimmed timeline; boxes and
 camera states are pixels of the cropped source. Never delete user files; ask before overwriting an output.
-The full method (how to plan zooms, caption rules, audio rules) is skill/SKILL.md in the sde repo.`;
+The full method (how to plan zooms, caption rules, audio rules) is skills/clauditor/SKILL.md in the clauditor repo.`;
 
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 const text = (v: unknown): { content: Content[] } => ({
@@ -63,7 +63,7 @@ const handler = createMcpHandler(
       {
         title: "Create project",
         description:
-          "Run `sde init` on a recording: creates edit-<name>/project.json, plan.json, captions.json and reports the detected taskbar crop, speech span, pauses and voice loudness. Does not overwrite an existing project.json.",
+          "Run `clauditor init` on a recording: creates edit-<name>/project.json, plan.json, captions.json and reports the detected taskbar crop, speech span, pauses and voice loudness. Does not overwrite an existing project.json.",
         inputSchema: z.object({
           video: z.string().describe("absolute path of the screen recording"),
           outro: z.string().optional(),
@@ -171,7 +171,7 @@ const handler = createMcpHandler(
       "get_transcript",
       {
         title: "Get transcript",
-        description: "work/transcript.txt from `sde transcribe` (N native, E Whisper English, R romanised per chunk).",
+        description: "work/transcript.txt from `clauditor transcribe` (N native, E Whisper English, R romanised per chunk).",
         inputSchema: z.object({ id: Id }),
         annotations: RO,
       },
@@ -247,7 +247,7 @@ const handler = createMcpHandler(
       "list_images",
       {
         title: "List images",
-        description: "Image files: kind 'audit' (sde audit sheets: every highlight and zoom in the output, labelled), 'sheets' (contact sheets every 2 s), 'frames' (single frames).",
+        description: "Image files: kind 'audit' (clauditor audit sheets: every highlight and zoom in the output, labelled), 'sheets' (contact sheets every 2 s), 'frames' (single frames).",
         inputSchema: z.object({ id: Id, kind: z.enum(["audit", "sheets", "frames"]) }),
         annotations: RO,
       },
@@ -274,7 +274,7 @@ const handler = createMcpHandler(
       "get_anchor_report",
       {
         title: "Get anchor report",
-        description: "What the last `sde anchor` changed: each highlight/shot moved, followed or not found. Read it after every anchor run.",
+        description: "What the last `clauditor anchor` changed: each highlight/shot moved, followed or not found. Read it after every anchor run.",
         inputSchema: z.object({ id: Id }),
         annotations: RO,
       },
@@ -283,14 +283,14 @@ const handler = createMcpHandler(
         const j = jobs(id).find((x) => x.label === "anchor" || /^run (captions|anchor) /.test(x.label));
         if (!j) return fail("no anchor run yet: run {step:'anchor'}");
         const log = jobLog(j, 400);
-        const start = log.findIndex((s) => s.includes("== sde anchor"));
-        const end = log.findIndex((s, i) => i > start && s.startsWith("== sde "));
+        const start = log.findIndex((s) => s.includes("== clauditor anchor"));
+        const end = log.findIndex((s, i) => i > start && s.startsWith("== clauditor "));
         const part = start >= 0 ? log.slice(start + 1, end > 0 ? end : undefined) : log;
         return text({ job: j.id, state: j.state, fresh: l.resolvedFresh, report: part.join("\n") });
       }),
     );
   },
-  { serverInfo: { name: "sde-studio", version: "0.1.0" }, instructions: INSTRUCTIONS },
+  { serverInfo: { name: "clauditor", version: "0.1.0" }, instructions: INSTRUCTIONS },
 );
 
 export { handler as GET, handler as POST, handler as DELETE };

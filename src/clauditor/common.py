@@ -1,4 +1,4 @@
-"""Shared helpers for the screen-demo-edit toolkit.
+"""Shared helpers for the clauditor toolkit.
 
 Every command takes a project.json (see ../templates/project.json). Relative
 paths inside it resolve against the folder that holds project.json.

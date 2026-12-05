@@ -1,12 +1,12 @@
 import { body, handle, json } from "@/lib/http";
-import { addProject } from "@/lib/sde/registry";
-import { initProject, summaries } from "@/lib/sde/service";
+import { addProject } from "@/lib/clauditor/registry";
+import { initProject, summaries } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 
 export const GET = () => handle(() => json({ projects: summaries() }));
 
-/** {path} opens an existing project.json; {init: {video, outro?, lang?, out?}} runs `sde init`. */
+/** {path} opens an existing project.json; {init: {video, outro?, lang?, out?}} runs `clauditor init`. */
 export const POST = (req: Request) =>
   handle(async () => {
     const b = await body(req);

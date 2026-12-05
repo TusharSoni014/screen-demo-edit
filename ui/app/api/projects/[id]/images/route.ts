@@ -1,6 +1,6 @@
 import { handle, json } from "@/lib/http";
-import { listImages } from "@/lib/sde/files";
-import { requireProject } from "@/lib/sde/service";
+import { listImages } from "@/lib/clauditor/files";
+import { requireProject } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };

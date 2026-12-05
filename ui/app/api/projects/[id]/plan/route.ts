@@ -1,6 +1,6 @@
 import { body, handle, json } from "@/lib/http";
-import { savePlan } from "@/lib/sde/project";
-import { requireProject } from "@/lib/sde/service";
+import { savePlan } from "@/lib/clauditor/project";
+import { requireProject } from "@/lib/clauditor/service";
 
 type Ctx = { params: Promise<{ id: string }> };
 export const PUT = (req: Request, { params }: Ctx) =>

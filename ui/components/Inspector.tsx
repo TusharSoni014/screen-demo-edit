@@ -92,7 +92,7 @@ export default function Inspector({ plan, captions, selection, onPlan, onCaption
         </div>
         {obj && s.anchor && (
           <p className="text-xs text-muted">
-            Anchored: starts when “{s.anchor.text ?? s.anchor.any?.join("”, “")}” appears{s.anchor.until_gone ? ", back to F when it is gone" : ""}. The time above is the planned time; <code>sde anchor</code> moves it.
+            Anchored: starts when “{s.anchor.text ?? s.anchor.any?.join("”, “")}” appears{s.anchor.until_gone ? ", back to F when it is gone" : ""}. The time above is the planned time; <code>clauditor anchor</code> moves it.
           </p>
         )}
         <button className="btn" onClick={() => update({ t: Math.round(t * 100) / 100 })}>Set to playhead ({fmtTime(t)})</button>
@@ -122,7 +122,7 @@ export default function Inspector({ plan, captions, selection, onPlan, onCaption
       </div>
       {!arr && (h.text || h.any) && (
         <p className="text-xs text-muted">
-          Follows the text “{h.text ?? h.any.join("”, “")}”. <code>sde anchor</code> finds it with OCR and only shows the box while the text is on screen.
+          Follows the text “{h.text ?? h.any.join("”, “")}”. <code>clauditor anchor</code> finds it with OCR and only shows the box while the text is on screen.
         </p>
       )}
       {box && (

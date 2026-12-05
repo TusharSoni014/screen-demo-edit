@@ -116,7 +116,7 @@ export function loadProjectAt(projectPath: string, id = ""): Loaded {
     if (p.success) out.resolved = p.data;
     const a = stat(pf.plan), b = stat(pf.resolved);
     out.resolvedFresh = !!(a.mtime && b.mtime && b.mtime >= a.mtime);
-    if (!out.resolvedFresh) issues.push({ level: "warn", msg: "plan.json changed since the last `sde anchor`; run anchor before render" });
+    if (!out.resolvedFresh) issues.push({ level: "warn", msg: "plan.json changed since the last `clauditor anchor`; run anchor before render" });
   }
 
   const cf = captionsFile(dir, project);

@@ -1,6 +1,6 @@
 """Create a project folder for a screen recording and report what matters for the edit.
 
-usage: sde init VIDEO [--dir DIR] [--outro FILE] [--out NAME.mp4] [--lang hi]
+usage: clauditor init VIDEO [--dir DIR] [--outro FILE] [--out NAME.mp4] [--lang hi]
 
 Writes DIR/project.json (+ empty plan.json / captions.json) and prints:
   - video/audio streams, a better separate voice file if one sits next to the video
@@ -12,9 +12,9 @@ Nothing is rendered; review the printed suggestions, then edit project.json.
 """
 import argparse, json, os, re, subprocess, sys
 import numpy as np
-from screen_demo_edit.common import ffprobe, lufs
+from clauditor.common import ffprobe, lufs
 
-ap = argparse.ArgumentParser(prog="sde init")
+ap = argparse.ArgumentParser(prog="clauditor init")
 ap.add_argument("video")
 ap.add_argument("--dir", default=None)
 ap.add_argument("--outro", default=None)

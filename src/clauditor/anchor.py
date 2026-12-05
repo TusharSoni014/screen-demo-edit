@@ -18,14 +18,14 @@ Shot forms:
   {"t":..,"state":"POP","anchor":{"text":..,    shot starts when the text shows up
    "region":[..],"until_gone":true,"search":[2,4]}}  (and ends when it is gone)
 
-usage: sde anchor project.json [--rate 10]
+usage: clauditor anchor project.json [--rate 10]
 OCR results are cached in .anchor_cache.json next to plan.json, so reruns after
 editing a few items only scan what changed.
 """
 import argparse, json, os, re, sys
 import numpy as np, cv2
 
-from screen_demo_edit.common import load_project, P, trim, crop, read_frames, plan_path
+from clauditor.common import load_project, P, trim, crop, read_frames, plan_path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")

@@ -1,4 +1,4 @@
-/** The list of projects the studio knows about: ~/.sde/projects.json (or $SDE_HOME). */
+/** The list of projects the studio knows about: ~/.clauditor/projects.json (or $CLAUDITOR_HOME). */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 export type Entry = { id: string; path: string; added: string };
 
 export function sdeHome(): string {
-  return process.env.SDE_HOME || path.join(os.homedir(), ".sde");
+  return process.env.CLAUDITOR_HOME || path.join(os.homedir(), ".clauditor");
 }
 const file = () => path.join(sdeHome(), "projects.json");
 
@@ -18,9 +18,13 @@ export function projectId(p: string): string {
   return crypto.createHash("sha1").update(abs).digest("hex").slice(0, 10);
 }
 
+/** Where the project list lived before the rename to clauditor. */
+const legacyFile = () => path.join(os.homedir(), ".sde", "projects.json");
+
 function read(): Entry[] {
   try {
-    const data = JSON.parse(fs.readFileSync(file(), "utf8"));
+    const f = fs.existsSync(file()) || process.env.CLAUDITOR_HOME ? file() : legacyFile();
+    const data = JSON.parse(fs.readFileSync(f, "utf8"));
     return Array.isArray(data.projects) ? data.projects : [];
   } catch {
     return [];

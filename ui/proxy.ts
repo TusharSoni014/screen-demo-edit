@@ -3,7 +3,7 @@ import { isLocalRequest } from "./lib/localhost";
 
 export function proxy(req: NextRequest) {
   if (!isLocalRequest(req.headers)) {
-    return new NextResponse("sde studio only accepts requests from this computer (localhost).", { status: 403 });
+    return new NextResponse("clauditor studio only accepts requests from this computer (localhost).", { status: 403 });
   }
   return NextResponse.next();
 }

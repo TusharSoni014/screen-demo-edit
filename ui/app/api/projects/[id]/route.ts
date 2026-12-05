@@ -1,8 +1,8 @@
 import { body, handle, json } from "@/lib/http";
-import { updateProject } from "@/lib/sde/project";
-import { removeProject } from "@/lib/sde/registry";
-import { ensurePreview } from "@/lib/sde/preview";
-import { jobs, requireProject } from "@/lib/sde/service";
+import { updateProject } from "@/lib/clauditor/project";
+import { removeProject } from "@/lib/clauditor/registry";
+import { ensurePreview } from "@/lib/clauditor/preview";
+import { jobs, requireProject } from "@/lib/clauditor/service";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };

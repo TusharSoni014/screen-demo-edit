@@ -15,8 +15,8 @@ let proj: string;
 const plan = { states: { Z: [640, 360, 2] }, shots: [[0, "F"], [5, "Z"]], highlights: [[1, 2, [10, 10, 50, 50]]] };
 
 beforeAll(() => {
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sde-test-"));
-  process.env.SDE_HOME = path.join(tmp, "home");
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "clauditor-test-"));
+  process.env.CLAUDITOR_HOME = path.join(tmp, "home");
   fs.mkdirSync(path.join(tmp, "p"));
   fs.writeFileSync(path.join(tmp, "src.mp4"), "x");
   fs.writeFileSync(path.join(tmp, "secret.txt"), "no");

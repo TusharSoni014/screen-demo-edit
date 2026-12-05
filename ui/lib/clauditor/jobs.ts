@@ -1,5 +1,5 @@
 /**
- * Jobs: one `sde` CLI process, with an explicit state machine
+ * Jobs: one `clauditor` CLI process, with an explicit state machine
  *   queued -> running -> succeeded | failed | cancelled
  * At most one job runs per project. Logs go to <work>/logs/<id>.log and a small
  * <id>.json, so finished jobs (and jobs cut short by a studio restart) are still
@@ -71,7 +71,7 @@ export type StartOpts = {
   projectJson: string;
   workDir: string;
   request: RunRequest;
-  /** tests inject a fake command; normally the sde CLI */
+  /** tests inject a fake command; normally the clauditor CLI */
   launcher?: Launcher;
   argsOverride?: string[];
 };

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clauditor": {
+      "command": "clauditor",
+      "args": ["mcp"]
+    }
+  }
+}

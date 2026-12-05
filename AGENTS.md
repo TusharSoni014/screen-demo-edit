@@ -2,17 +2,18 @@
 
 ## Editing a video with this toolkit
 
-Follow [`skill/SKILL.md`](skill/SKILL.md): it is the full workflow (questions to ask,
+Follow [`skills/clauditor/SKILL.md`](skills/clauditor/SKILL.md): it is the full workflow (questions to ask,
 commands in order, how to plan zooms and highlights, how to check the result). It is
 written for any agent with a shell, not only Claude.
 
-If the `sde` MCP server is connected (`sde ui` running), prefer its tools; the
-skill maps each CLI step to its tool.
+If the `clauditor` MCP server is connected (`clauditor mcp`, or the studio's
+`http://127.0.0.1:3210/mcp`), prefer its tools; the skill maps each CLI step to its tool.
+To connect agents, run `clauditor agents` (see README, "Connect your agent").
 
 Ground rules:
 - Let the CLI do the work. Read its small outputs (`work/transcript.txt`, contact
-  sheets, `sde anchor` report, audit sheets) instead of extracting frames by hand.
-- Never cut speech: compare trims with the first/last speech `sde init` prints.
+  sheets, `clauditor anchor` report, audit sheets) instead of extracting frames by hand.
+- Never cut speech: compare trims with the first/last speech `clauditor init` prints.
 - Never overwrite the user's source files; ask before deleting anything
   (patches, outputs, music).
 - Look at every audit sheet before calling an edit done.
@@ -20,15 +21,20 @@ Ground rules:
 
 ## Working on the toolkit itself
 
-- Package: `src/screen_demo_edit/`, one module per command, each a script run by
-  `cli.py` through `runpy` (`sde <cmd>` = `python -m screen_demo_edit.cli <cmd>`).
+- Package: `src/clauditor/`, one module per command, each a script run by
+  `cli.py` through `runpy` (`clauditor <cmd>` = `python -m clauditor.cli <cmd>`).
   Shared helpers are in `common.py`.
 - Install for development: `scripts/setup.ps1` / `scripts/setup.sh` (editable install).
-- The studio and MCP server are in `ui/` (Next.js). `ui/lib/sde/` is the one server-side
-  library that the pages, the API routes and `app/mcp/route.ts` all use. `ui/lib/sde/camera.ts`
+- `mcp.py` is the stdio bridge to the studio's `/mcp`; `agents.py` writes agent configs
+  (test it with `--home <temp dir>` so your real configs stay untouched).
+- The Claude Code plugin is the repo root: `.claude-plugin/`, `.mcp.json`, `skills/`.
+  Check with `claude plugin validate .`; bump `version` in `.claude-plugin/plugin.json`
+  with `pyproject.toml`.
+- The studio and MCP server are in `ui/` (Next.js). `ui/lib/clauditor/` is the one server-side
+  library that the pages, the API routes and `app/mcp/route.ts` all use. `ui/lib/clauditor/camera.ts`
   ports the camera in `render.py`; change both together. Check with
   `cd ui && npm run typecheck && npm test`.
 - Keep each command's docstring accurate: it is the `-h`/usage text agents read.
-- Keep `skill/SKILL.md`, `README.md`, `templates/` and the MCP tool descriptions in
+- Keep `skills/clauditor/SKILL.md`, `README.md`, `templates/` and the MCP tool descriptions in
   step with any change to a command, option or file format.
-- Test a change on a real recording: `sde run project.json`, then read the audit sheets.
+- Test a change on a real recording: `clauditor run project.json`, then read the audit sheets.

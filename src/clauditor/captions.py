@@ -1,11 +1,11 @@
 """captions.json ([[start, end, "text"], ...] on the trimmed timeline) -> work/captions.ass
 (burned in by render.py) and the .srt next to the final output.
 
-usage: sde captions project.json
+usage: clauditor captions project.json
 """
 import json, os, sys
 
-from screen_demo_edit.common import load_project, P, out_size
+from clauditor.common import load_project, P, out_size
 
 proj = load_project(sys.argv[1])
 caps = json.load(open(P(proj, proj.get("captions", "captions.json")), encoding="utf-8"))

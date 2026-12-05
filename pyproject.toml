@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "screen-demo-edit"
+name = "clauditor"
 version = "0.1.0"
 description = "Turn a raw screen recording into a polished demo video: trim, taskbar crop, OCR-anchored zooms and highlights, multilingual captions, ducked music, outro."
 requires-python = ">=3.10"
@@ -21,16 +21,17 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/TusharSoni014/screen-demo-edit"
+Repository = "https://github.com/TusharSoni014/clauditor"
 
 [project.optional-dependencies]
 cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
 
 [project.scripts]
-sde = "screen_demo_edit.cli:main"
+clauditor = "clauditor.cli:main"
+sde = "clauditor.cli:main"   # short alias, and the name before the rename
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-screen_demo_edit = ["fonts/*.ttf", "fonts/*.txt"]
+clauditor = ["fonts/*.ttf", "fonts/*.txt"]
